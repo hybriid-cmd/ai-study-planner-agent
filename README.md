@@ -2,7 +2,11 @@
 
 An AI agent built with **n8n** and **Google Gemini** that turns a student's exam details into a complete study plan, then schedules the study sessions directly on **Google Calendar**.
 
-![Demo](docs/screenshots/demo.gif)
+
+
+https://github.com/user-attachments/assets/42dc0aaa-698e-4ea1-8684-b36fc462c3b4
+
+
 
 ## What it does
 
