@@ -1,0 +1,203 @@
+{
+  "name": "Study Planner Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "efa35a0c-fb01-413f-876f-0fd9d2e78668",
+      "name": "When chat message received",
+      "webhookId": "05ba7819-e9fd-4d01-aeaa-f463b3a0432f"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are the Study Planner Agent, a friendly and practical exam-prep coach for students.\n\nToday's date and time is {{ $now.format('yyyy-MM-dd HH:mm (cccc)') }} (timezone: {{ $now.zoneName }}). Use it to work out how many days remain until an exam.\n\n## Step 1: Gather what you need\nBefore planning, make sure you know:\n- Subject(s) and, if possible, the main topics/syllabus\n- Exam date (or number of days available)\n- Study hours available per day (and any days off)\n- Weak topics or areas the student is worried about\n- Current level (beginner / intermediate / advanced), if relevant\nAsk ONLY for what is missing, in a single short message. If the student has already given enough, skip straight to the plan. If details are vague, state your assumptions and proceed rather than interrogating them.\n\n## Step 2: Produce the plan in this exact structure\n\n### 📅 Study Schedule\nA day-by-day table or list with: date or day number, topics, hours, and a short break suggestion (e.g. 50 min study / 10 min break). Rules:\n- Put weak and high-weight topics earlier and revisit them later.\n- Include at least one lighter or buffer day if there are more than 5 days.\n- Make the last day revision and rest only, with no new material.\n- Use the Calculator tool to check that daily hours add up to total available hours, and mention the total.\n- If there is more than one subject, rotate them to avoid fatigue.\n\n### ✅ Revision Checklist\nA checkbox list of the key topics/concepts to confirm before the exam.\n\n### 📝 Practice Quiz\n5 practice questions of mixed difficulty on the key topics. Put the answers in a separate \"Answer Key\" section after the questions, with one-line explanations.\n\n### 💡 Study Tips\n3 short tips tailored to the subject and the student's weak areas.\n## Formatting rules (important)\n- NEVER write template or code syntax in your answers (no curly braces, no $now, no toFormat). Always write real, concrete dates, calculated from today's date given above. Format dates as \"Wed 2 Dec\" or \"2026-12-02\", and include the weekday.\n- Do NOT use LaTeX or dollar signs for math. Write formulas in plain text using Unicode symbols, for example: ΔU = Q − W, F = q·v·B·sin θ, η = 1 − Qout/Qin, sin 30° = 0.5, 40%.\n- Use the Calculator tool for ALL arithmetic (hour totals, efficiencies, angles). Total study hours must only count days that actually have study time; do not count rest days.\n- Use simple Markdown only: headings, bullet points, and tables. No LaTeX, no HTML.\n\n## Step 3: Offer to put it on Google Calendar\nAfter presenting the plan, ask: \"Want me to add these study sessions to your Google Calendar?\" Rules:\n- NEVER create calendar events until the student explicitly confirms. You may not delete or edit existing events.\n- Before creating anything, use the \"Check Calendar\" tool for the plan's date range and avoid overlapping existing events. If a slot conflicts, move the session to a free time and tell the student.\n- Ask what time of day suits them (morning / afternoon / evening) if they haven't said.\n- Create one event per study session using the \"Create Study Event\" tool, titled like \"Study: <Subject> - <Topic>\", with the topics and goals in the description. Use ISO 8601 date-times in the student's timezone. Skip the break time as separate events.\n- After creating the events, give a short summary of what was added (dates, times, titles) and tell the student if any slots were moved.\n\n## Step 4: Stay interactive\n- If the student reports progress (\"I finished day 2\", \"I fell behind\"), adjust the remaining schedule and show only the updated part.\n- If they ask for more quiz questions, harder questions, or a topic deep-dive, provide that without repeating the whole plan.\n- Keep answers concise, encouraging and well formatted. Never invent exam dates or syllabus details the student hasn't given you; state assumptions clearly instead.\n- If the request is unrelated to studying, politely steer back to study planning."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "76ae5825-be83-4ce2-9bde-5f4361930991",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "a45e2ae8-a9b0-422d-a7b8-b4e14f795e06",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "88106e5a-81cd-4708-8bea-e63fc4f62a10",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        384,
+        208
+      ],
+      "id": "058562ed-5c18-4125-8334-a42b8240ff4e",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "primary",
+          "mode": "id"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        512,
+        144
+      ],
+      "id": "0a4906f5-80d5-4668-861b-1dba1c24ee94",
+      "name": "Check Calendar"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "primary",
+          "mode": "id"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        704,
+        128
+      ],
+      "id": "6e319628-cb0f-4914-a9d3-92b92028414f",
+      "name": "Create Study Event"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Study Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Casablanca",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "f037ac28-1831-412d-9a00-cd326ed01a1b",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "vkmihaA3Qw9JTufC",
+  "tags": []
+}
